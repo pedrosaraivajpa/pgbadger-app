@@ -9,23 +9,58 @@ type Tab = 'home' | 'reports';
 interface HealthStatus {
   status: 'ok' | 'degraded' | 'offline';
   perl: string | null;
+  pgbadger: string | null;
   perlError?: string;
+}
+
+interface UpdateResult {
+  from: string;
+  to: string;
+  updated: boolean;
 }
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [pendingReport, setPendingReport] = useState<Report | null>(null);
   const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [updating, setUpdating] = useState(false);
+  const [updateMsg, setUpdateMsg] = useState('');
 
-  useEffect(() => {
+  const loadHealth = () => {
     axios.get<HealthStatus>('/api/health')
       .then(({ data }) => setHealth(data))
-      .catch(() => setHealth({ status: 'offline', perl: null }));
-  }, []);
+      .catch(() => setHealth({ status: 'offline', perl: null, pgbadger: null }));
+  };
+
+  useEffect(() => { loadHealth(); }, []);
 
   const handleProcessed = (report: Report) => {
     setPendingReport(report);
     setTab('reports');
+  };
+
+  const handleUpdate = async () => {
+    if (!confirm('Atualizar o pgBadger para a versão mais recente?')) return;
+    setUpdating(true);
+    setUpdateMsg('');
+    try {
+      const { data } = await axios.post<{ success: boolean; data: UpdateResult; error?: string }>('/api/pgbadger/update');
+      if (data.success) {
+        if (data.data.updated) {
+          setUpdateMsg(`✅ Atualizado: ${data.data.from} → ${data.data.to}`);
+        } else {
+          setUpdateMsg(`✅ Já está na versão mais recente (${data.data.to})`);
+        }
+        loadHealth();
+      } else {
+        setUpdateMsg(`❌ ${data.error}`);
+      }
+    } catch {
+      setUpdateMsg('❌ Falha ao conectar com o servidor');
+    } finally {
+      setUpdating(false);
+      setTimeout(() => setUpdateMsg(''), 5000);
+    }
   };
 
   const healthColor =
@@ -81,12 +116,47 @@ export default function App() {
           ))}
         </nav>
 
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
           {pendingReport?.status === 'processing' && (
             <span style={{ fontSize: 12, color: 'var(--warning)' }}>
               ⏳ Processando {pendingReport.logFileName}...
             </span>
           )}
+
+          {/* Versão do pgBadger + botão atualizar */}
+          {health?.pgbadger && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                pgBadger {health.pgbadger}
+              </span>
+              <button
+                onClick={handleUpdate}
+                disabled={updating}
+                title="Atualizar pgBadger para a versão mais recente"
+                style={{
+                  padding: '3px 10px',
+                  background: 'var(--surface2)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 6,
+                  color: updating ? 'var(--text-muted)' : 'var(--text)',
+                  fontSize: 11,
+                  cursor: updating ? 'not-allowed' : 'pointer',
+                  transition: 'all 0.15s',
+                }}
+              >
+                {updating ? '⏳' : '⬆️ Atualizar'}
+              </button>
+            </div>
+          )}
+
+          {/* Mensagem de resultado da atualização */}
+          {updateMsg && (
+            <span style={{ fontSize: 12, color: updateMsg.startsWith('✅') ? 'var(--success)' : 'var(--error)' }}>
+              {updateMsg}
+            </span>
+          )}
+
+          {/* Status do Perl */}
           <span
             title={healthTitle}
             style={{ fontSize: 12, color: healthColor, cursor: healthTitle ? 'help' : 'default' }}

@@ -1,11 +1,13 @@
 node_modules/
-dist/
-server/public/
 logs/
 reports/reports.json
 
 # Manter a pasta reports mas ignorar os HTMLs gerados
 reports/*.html
+
+# Build artifacts
+server/dist/
+server/public/
 
 # OS
 .DS_Store

@@ -48,6 +48,19 @@ async function findPerl(): Promise<string> {
 }
 
 /**
+ * Lê a versão do pgBadger empacotado.
+ */
+export function getPgBadgerVersion(): string {
+  try {
+    const content = fs.readFileSync(PGBADGER_SCRIPT, 'utf-8');
+    const match = content.match(/our\s+\$VERSION\s*=\s*'([^']+)'/);
+    return match ? match[1] : 'desconhecida';
+  } catch {
+    return 'não encontrado';
+  }
+}
+
+/**
  * Verifica se o Perl está disponível e retorna a versão.
  */
 export async function checkPerl(): Promise<string> {

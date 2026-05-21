@@ -1,83 +1,91 @@
 # 🐘 pgBadger Analyzer
 
-Analise logs do PostgreSQL com pgBadger **sem instalar nada além do Perl**.
-O script pgBadger já vem empacotado no projeto.
+Analise logs do PostgreSQL direto no seu computador, sem instalar o pgBadger, sem Docker, sem configuração complexa.
 
-## Pré-requisitos
+---
 
-- [Node.js](https://nodejs.org/) 18+
-- **Perl** (veja abaixo por OS)
+## ✅ Pré-requisitos
 
-### Perl por sistema operacional
+| O que precisa | Onde baixar |
+|---------------|-------------|
+| Node.js 18+ | https://nodejs.org |
+| Perl (Linux/Mac) | Já vem instalado no sistema |
+| Perl (Windows) | https://strawberryperl.com |
 
-| OS | Status | Como instalar |
-|----|--------|---------------|
-| Linux | ✅ Já vem instalado | `sudo apt install perl` se não tiver |
-| macOS | ✅ Já vem instalado | `brew install perl` se quiser versão mais nova |
-| Windows | ⚠️ Precisa instalar | [Strawberry Perl](https://strawberryperl.com/) |
+---
 
-## Instalação
+## 🚀 Como usar
+
+### 1. Baixe o projeto
 
 ```bash
+git clone https://github.com/pedrosaraivajpa/pgbadger-app.git
 cd pgbadger-app
+```
+
+### 2. Instale as dependências
+
+```bash
 npm run install:all
 ```
 
-## Desenvolvimento
-
-Abra dois terminais:
+### 3. Inicie o app
 
 ```bash
-# Terminal 1 — backend (porta 3333)
-npm run dev:server
-
-# Terminal 2 — frontend (porta 5173)
-npm run dev:client
-```
-
-Acesse: http://localhost:5173
-
-## Produção (build único)
-
-```bash
-# Compila o React dentro de server/public
-npm run build
-
-# Inicia tudo na porta 3333
 npm start
 ```
 
-Acesse: http://localhost:3333
+### 4. Acesse no browser
 
-## Como usar
+```
+http://localhost:3333
+```
 
-1. Acesse a interface no browser
-2. Arraste ou selecione o arquivo `.log` do PostgreSQL
-3. Escolha o formato do log (geralmente `stderr`)
-4. Clique em **Processar Log**
-5. O pgBadger processa o arquivo localmente via Perl
-6. Abra o relatório gerado na aba **Relatórios**
+---
 
-## Formatos de log suportados
+## 📋 Como analisar um log
 
-| Formato | `log_destination` no postgresql.conf |
-|---------|--------------------------------------|
-| `stderr` | `log_destination = 'stderr'` (padrão) |
+1. Arraste o arquivo `.log` do PostgreSQL para a área de upload
+2. Selecione o formato do log (geralmente **stderr**)
+3. Clique em **Processar Log**
+4. Aguarde o processamento
+5. Clique em **Abrir** para ver o relatório no browser
+
+---
+
+## 📁 Formatos de log suportados
+
+| Formato | Configuração no postgresql.conf |
+|---------|----------------------------------|
+| `stderr` | `log_destination = 'stderr'` ← padrão |
 | `csv` | `log_destination = 'csvlog'` |
 | `syslog` | `log_destination = 'syslog'` |
 | `jsonlog` | `log_destination = 'jsonlog'` (PG 15+) |
 
-## Estrutura
+---
+
+## 🗂 Estrutura
 
 ```
-pgbadger-app/
+pgbadger-analyzer/
 ├── server/
-│   ├── bin/pgbadger     # Script pgBadger empacotado (Perl)
-│   └── src/
-│       ├── index.ts
-│       ├── routes/logs.ts
-│       └── services/pgbadger.ts
-├── client/              # React + Vite + TypeScript
-├── logs/                # Logs temporários (criado automaticamente)
-└── reports/             # Relatórios HTML gerados (criado automaticamente)
+│   ├── bin/pgbadger     # pgBadger já empacotado (não precisa instalar)
+│   ├── dist/            # servidor compilado
+│   └── public/          # frontend compilado
+├── client/              # código fonte React (para desenvolvimento)
+├── sample-logs/         # log de exemplo para testar
+└── reports/             # relatórios gerados ficam aqui
 ```
+
+---
+
+## ⚠️ Problemas comuns
+
+**"Perl não encontrado" no Windows**
+→ Instale o Strawberry Perl: https://strawberryperl.com e reinicie o terminal.
+
+**Porta 3333 em uso**
+→ Mude a porta: `PORT=3334 npm start`
+
+**Log não processa**
+→ Verifique se o formato selecionado bate com o `log_destination` do seu postgresql.conf.
